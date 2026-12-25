@@ -1,5 +1,6 @@
 import type { AddFunc } from '@/cfg/types';
-import { relative } from 'node:path';
+import { statSync } from 'node:fs';
+import { dirname, relative } from 'node:path';
 import { pathExistsSync } from '@dz-web/esboot-common/fs-extra';
 import { normalizePath } from 'vite';
 
@@ -13,6 +14,12 @@ export const addCopyPlugin: AddFunc = async (cfg, viteCfg) => {
         return {
           src: normalizePath(relative(cwd, item.from)),
           dest: '.',
+          rename: statSync(item.from).isDirectory()
+            ? (_name: string, _extension: string, src: string) => ({
+                stripBase: true,
+                name: normalizePath(relative(dirname(item.from), src)),
+              })
+            : { stripBase: true },
         };
       }
       return null;

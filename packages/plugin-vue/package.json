@@ -22,9 +22,9 @@
     "@dz-web/esboot": "*"
   },
   "dependencies": {
-    "@vitejs/plugin-vue": "^6.0.7",
-    "@vitejs/plugin-vue-jsx": "^5.1.5",
-    "vite-plugin-vue-devtools": "^8.1.2"
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vitejs/plugin-vue-jsx": "^5.1.8",
+    "vite-plugin-vue-devtools": "^8.2.1"
   },
   "devDependencies": {
     "@dz-web/esboot": "workspace:*",

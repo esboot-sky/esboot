@@ -31,7 +31,7 @@
     "test:init": "bun run ./lib/test-init/index.ts"
   },
   "dependencies": {
-    "@umijs/utils": "^4.6.61"
+    "@umijs/utils": "^4.7.49"
   },
   "publishConfig": {
     "access": "public"

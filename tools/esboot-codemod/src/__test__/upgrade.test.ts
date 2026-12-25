@@ -110,13 +110,13 @@ export default defineConfig((cfg) => {
     expect(pkg.stylelint.extends).toEqual(['./node_modules/.cache/esboot/stylelint']);
     expect(pkg.commitlint.extends).toEqual(['./node_modules/.cache/esboot/commitlint']);
 
-    expect(pkg.volta.node).toBe('22.13.0');
-    expect(pkg.volta.pnpm).toBe('10.24.0');
-    expect(pkg.packageManager).toBe('pnpm@10.24.0');
-    expect(pkg.engines.node).toBe('>=22.13.0');
-    expect(pkg.engines.pnpm).toBe('>=10.24.0');
-    expect(fs.readFileSync(join(testDir, '.nvmrc'), 'utf-8').trim()).toBe('22.13.0');
-    expect(fs.readFileSync(join(testDir, '.node-version'), 'utf-8').trim()).toBe('22.13.0');
+    expect(pkg.volta.node).toBe('24.18.0');
+    expect(pkg.volta.pnpm).toBe('12.30.1');
+    expect(pkg.packageManager).toBe('pnpm@12.30.1');
+    expect(pkg.engines.node).toBe('^22.22.2 || ^24.15.0 || >=26.0.0');
+    expect(pkg.engines.pnpm).toBe('>=12.30.1');
+    expect(fs.readFileSync(join(testDir, '.nvmrc'), 'utf-8').trim()).toBe('24.18.0');
+    expect(fs.readFileSync(join(testDir, '.node-version'), 'utf-8').trim()).toBe('24.18.0');
 
     // 6. Assert ESLint flat config migration
     expect(fs.existsSync(join(testDir, 'eslint.config.mjs'))).toBe(true);

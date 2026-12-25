@@ -12,18 +12,18 @@
   },
   "dependencies": {
     "@dz-web/esboot-browser": "^4.4.6",
-    "react": "19.2.7",
-    "react-dom": "19.2.7",
-    "react-router": "^8.2.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "^8.5.5"
   },
   "devDependencies": {
     "@dz-web/esboot": "^4.4.6",
     "@dz-web/esboot-bundler-vite": "^4.4.6",
-    "@types/node": "24.10.4",
-    "@types/react": "19.2.7",
-    "@types/react-dom": "19.2.3",
-    "eslint": "^10.7.0",
-    "stylelint": "^17.14.0"
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "^10.17.0",
+    "stylelint": "^18.3.0"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": "eslint",

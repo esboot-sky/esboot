@@ -33,6 +33,10 @@ const {
   }) => options?.frameworkProvider?.useReactStyleNamePlugin !== false),
 }));
 
+vi.mock('@rolldown/plugin-babel', () => ({
+  default: (options: any) => ({ name: 'babel', options }),
+}));
+
 vi.mock('@vitejs/plugin-react', () => ({
   default: react,
 }));
@@ -64,6 +68,22 @@ vi.mock('@dz-web/esboot-bundler-common', () => ({
 describe('createVitestViteConfig', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it.each([true, false])('maps sourceMap=%s to dev.sourcemap.css without deprecated CSS options', async (sourceMap) => {
+    const { createVitestViteConfig } = await import('./create-vitest-vite-config');
+    const result = await createVitestViteConfig({
+      config: {
+        cwd: '/repo/app',
+        publicPath: '/',
+        sourceMap,
+        isDev: true,
+        alias: {},
+      },
+    } as any);
+
+    expect(result.dev?.sourcemap).toEqual({ css: sourceMap });
+    expect(result.css).not.toHaveProperty('devSourcemap');
   });
 
   it('does not execute bundlerOptions.customConfig for non-vitest config generation', async () => {
@@ -174,9 +194,55 @@ describe('createVitestViteConfig', () => {
       },
       test: expect.objectContaining({
         environment: 'jsdom',
-        setupFiles: [expect.stringContaining('/packages/plugin-vitest/config/setup.ts')],
+        setupFiles: [
+          expect.stringContaining('/packages/plugin-vitest/config/setup.ts'),
+        ],
       }),
     }));
+  });
+
+  it.each([
+    [true, true, '18'],
+    [false, false, '19'],
+    [false, true, '18'],
+    [false, true, '19'],
+  ])('configures compiler with isDev=%s, enable=%s, target=%s', async (isDev, enable, target) => {
+    addReactCompiler.mockImplementation((cfg: any) => cfg.config.experimental.reactCompiler.enable
+      ? [
+          'babel-plugin-react-compiler',
+          { target: cfg.config.experimental.reactCompiler.target },
+        ] as any
+      : false as any);
+    const { createVitestViteConfig } = await import('./create-vitest-vite-config');
+    const result = await createVitestViteConfig({
+      config: {
+        cwd: '/repo/app',
+        publicPath: '/',
+        isDev,
+        alias: {},
+        experimental: {
+          reactCompiler: { enable, target },
+        },
+      },
+    } as any);
+
+    expect(react).toHaveBeenCalledWith();
+    const babelPlugins = result.plugins!.filter((plugin: any) => plugin?.name === 'babel');
+    expect(babelPlugins).toEqual(!isDev && enable
+      ? [
+          {
+            name: 'babel',
+            options: {
+              plugins: [
+                [
+                  'babel-plugin-react-compiler',
+                  { target },
+                ],
+              ],
+            },
+          },
+        ]
+      : []);
   });
 
   it('uses a configured framework provider instead of the default react plugin', async () => {

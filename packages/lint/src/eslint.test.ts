@@ -8,6 +8,8 @@ import {
   setShellEnvProvider,
   shellEnv,
 } from '@dz-web/esboot-common/environment';
+import { ESLint } from 'eslint';
+import reactHooks from 'eslint-plugin-react-hooks';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import createConfig from './eslint';
@@ -21,6 +23,30 @@ describe('createConfig', () => {
 
   afterEach(() => {
     setShellEnvProvider(previousProvider);
+  });
+
+  it.each(['jsx', 'tsx'])('resolves consumer %s config with every enabled rule registered', async (extension) => {
+    const config = await createConfig();
+    const eslint = new ESLint({ overrideConfigFile: true, overrideConfig: config });
+    const resolved = await eslint.calculateConfigForFile(`src/sample.${extension}`);
+
+    expect(resolved).toBeDefined();
+    for (const [name, setting] of Object.entries(resolved.rules)) {
+      const severity = Array.isArray(setting)
+        ? setting[0]
+        : setting;
+      if (severity === 0 || severity === 'off' || !name.includes('/')) {
+        continue;
+      }
+      const namespace = Object.keys(resolved.plugins).find(key => name.startsWith(`${key}/`));
+      expect(namespace, name).toBeDefined();
+      expect(resolved.plugins[namespace!].rules?.[name.slice(namespace!.length + 1)], name).toBeDefined();
+    }
+    for (const [name, severity] of Object.entries(reactHooks.configs['recommended-latest'].rules)) {
+      expect(resolved.rules[name][0], name).toBe(({ error: 2, warn: 1, off: 0 })[severity]);
+    }
+    expect(resolved.rules['react/no-missing-context-display-name']).toEqual([2]);
+    expect(resolved.rules['react/no-missing-component-display-name']).toEqual([2]);
   });
 
   it('enables the TypeScript project service by default for consuming projects', async () => {
@@ -121,6 +147,8 @@ describe('createConfig', () => {
 
     expect(rules['react/no-missing-context-display-name']).toBe('error');
     expect(rules['react/no-missing-component-display-name']).toBe('error');
+    expect(reactConfig?.plugins?.['react-hooks']).toBe(reactHooks);
+    expect(rules['react-hooks/rules-of-hooks']).toBe('error');
   });
 
   it('disables style/max-len for json, jsonc, and json5 files', async () => {

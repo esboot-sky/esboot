@@ -68,8 +68,32 @@ export default defineConfig({});
 
     expect(output).toContain('Migration summary');
     expect(output).toContain('- upgraded @dz-web/esboot to workspace:*');
-    expect(output).toContain('- upgraded eslint to ^10.4.1');
-    expect(output).toContain('- upgraded stylelint to ^17.13.0');
+    expect(output).toContain('- upgraded eslint to ^10.17.0');
+    expect(output).toContain('- upgraded stylelint to ^18.3.0');
+  });
+
+  it('updates pinned runtime and package manager versions', async () => {
+    const { upgradeV4 } = await import('../upgrade-v4.js');
+    const pkgPath = join(testDir, 'package.json');
+    const pkg = fs.readJsonSync(pkgPath);
+    pkg.volta = { node: '18.16.0', pnpm: '8.5.0' };
+    pkg.packageManager = 'pnpm@8.5.0';
+    pkg.engines = { node: '>=18.16.0', pnpm: '>=8.5.0' };
+    fs.writeJsonSync(pkgPath, pkg, { spaces: 2 });
+    fs.writeFileSync(join(testDir, '.nvmrc'), '18.16.0\n', 'utf-8');
+    fs.writeFileSync(join(testDir, '.node-version'), '18.16.0\n', 'utf-8');
+
+    await upgradeV4({ cwd: testDir, keepTailwind3: false });
+
+    const updatedPkg = fs.readJsonSync(pkgPath);
+    expect(updatedPkg.volta).toEqual({ node: '24.18.0', pnpm: '12.30.1' });
+    expect(updatedPkg.packageManager).toBe('pnpm@12.30.1');
+    expect(updatedPkg.engines).toEqual({
+      node: '^22.22.2 || ^24.15.0 || >=26.0.0',
+      pnpm: '>=12.30.1',
+    });
+    expect(fs.readFileSync(join(testDir, '.nvmrc'), 'utf-8')).toBe('24.18.0\n');
+    expect(fs.readFileSync(join(testDir, '.node-version'), 'utf-8')).toBe('24.18.0\n');
   });
 
   it('moves BabelPlugin imports from webpack package to esboot', async () => {
@@ -100,8 +124,8 @@ export default defineConfig({
 
     const updatedPkg = fs.readJsonSync(pkgPath);
     const esbootrcContent = fs.readFileSync(join(testDir, '.esbootrc.ts'), 'utf-8');
-    expect(updatedPkg.devDependencies.eslint).toBe('^10.4.1');
-    expect(updatedPkg.devDependencies.stylelint).toBe('^17.13.0');
+    expect(updatedPkg.devDependencies.eslint).toBe('^10.17.0');
+    expect(updatedPkg.devDependencies.stylelint).toBe('^18.3.0');
     expect(esbootrcContent).toMatch(/import type \{ BabelPlugin \} from ['"]@dz-web\/esboot['"];/);
     expect(esbootrcContent).toMatch(/import type \{ BundlerRspackOptions \} from ['"]@dz-web\/esboot-bundler-rspack['"];/);
     expect(esbootrcContent).not.toMatch(/import type \{ BabelPlugin,\s*BundlerRspackOptions \} from ['"]@dz-web\/esboot-bundler-rspack['"];/);
@@ -290,17 +314,17 @@ export default defineConfig<BundlerWebpackOptions>((cfg) => {
 
     // Verify @import to @use conversion
     const styleContent = fs.readFileSync(join(testDir, 'src/styles/index.scss'), 'utf-8');
-    expect(styleContent).toContain("@use './var';");
-    expect(styleContent).toContain("@use './mixins';");
+    expect(styleContent).toContain('@use \'./var\';');
+    expect(styleContent).toContain('@use \'./mixins\';');
     expect(styleContent).not.toContain('@import');
 
     // Verify .esbootrc.ts AST and webpack -> rspack text replacements
     const esbootrcContent = fs.readFileSync(join(testDir, '.esbootrc.ts'), 'utf-8');
-    expect(esbootrcContent).toContain("import { BundlerRspack as Bundler } from '@dz-web/esboot-bundler-rspack';");
-    expect(esbootrcContent).toContain("import type { BundlerRspackOptions } from '@dz-web/esboot-bundler-rspack';");
-    expect(esbootrcContent).toContain("const getBundlerRspackOptions = (cfg) => {");
-    expect(esbootrcContent).toContain("defineConfig<BundlerRspackOptions>");
-    expect(esbootrcContent).toContain("...getBundlerRspackOptions(cfg)");
+    expect(esbootrcContent).toContain('import { BundlerRspack as Bundler } from \'@dz-web/esboot-bundler-rspack\';');
+    expect(esbootrcContent).toContain('import type { BundlerRspackOptions } from \'@dz-web/esboot-bundler-rspack\';');
+    expect(esbootrcContent).toContain('const getBundlerRspackOptions = (cfg) => {');
+    expect(esbootrcContent).toContain('defineConfig<BundlerRspackOptions>');
+    expect(esbootrcContent).toContain('...getBundlerRspackOptions(cfg)');
     expect(esbootrcContent).not.toContain('webpack');
     expect(esbootrcContent).not.toContain('Webpack');
 

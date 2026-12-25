@@ -39,7 +39,10 @@ describe('lint package runtime helpers', () => {
   it('runs stylelint and eslint for the project src directory', async () => {
     const { lint } = await import('./index');
 
-    await lint({ cwd: '/repo/app', args: ['--fix'] });
+    await lint({
+      cwd: '/repo/app',
+      args: ['--fix'],
+    });
 
     expect(exec).toHaveBeenNthCalledWith(1, expect.stringContaining(`node /libs/stylelintbin/stylelint.mjs '**/*.scss' --fix`), expect.any(Object));
     expect(exec).toHaveBeenNthCalledWith(2, expect.stringContaining('node /libs/eslint/bin/eslint.js --ext .jsx,.js,.ts,.tsx /repo/app/src --fix'), expect.any(Object));
@@ -57,7 +60,7 @@ describe('lint package runtime helpers', () => {
     expect(pathExistsSync).toHaveBeenNthCalledWith(1, '/repo/app/.git');
     expect(ensureDirSync).toHaveBeenCalledWith('/repo/config/.husky');
     expect(copySync).toHaveBeenCalledWith(expect.stringContaining('/config/.husky'), '/repo/config/.husky');
-    expect(exec).toHaveBeenCalledWith('node /libs/husky./lib/bin.js install config/.husky', expect.any(Object));
+    expect(exec).toHaveBeenCalledWith('node /libs/huskybin.js config/.husky', expect.any(Object));
   });
 
   it('skips husky setup when no git directory exists', async () => {

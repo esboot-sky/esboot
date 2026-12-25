@@ -168,6 +168,7 @@ function buildReactConfig(customReact?: Partial<FlatConfigItem>): AntfuConfigIte
     plugins: {
       'better-tailwindcss': eslintPluginBetterTailwindcss,
       '@dz-web/esboot': esbootPlugin,
+      'react-hooks': reactHooks,
     },
     rules: {
       ...esbootPlugin.configs.recommended.rules,

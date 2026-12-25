@@ -15,6 +15,7 @@ import {
   shouldUseReactStyleNamePlugin,
 } from '@dz-web/esboot-bundler-common';
 import { getCacheDir } from '@dz-web/esboot-common/constants';
+import babel from '@rolldown/plugin-babel';
 import react from '@vitejs/plugin-react';
 import vitePluginSvgr from 'vite-plugin-svgr';
 
@@ -47,7 +48,6 @@ function createCssModules(cfg: ConfigurationInstance): InlineConfig['css'] {
     : localsConvention;
 
   return {
-    devSourcemap: cfg.config.sourceMap,
     preprocessorOptions: {
       scss: {},
     },
@@ -60,7 +60,9 @@ function createCssModules(cfg: ConfigurationInstance): InlineConfig['css'] {
       globalModulePaths: [STYLE_GLOBAL_PATH_RE],
       scopeBehaviour: 'local',
       exportGlobals: true,
-      ...(viteLocalsConvention ? { localsConvention: viteLocalsConvention } : {}),
+      ...(viteLocalsConvention
+        ? { localsConvention: viteLocalsConvention }
+        : {}),
     },
   };
 }
@@ -74,7 +76,9 @@ export function createVitestTestConfig(): Pick<InlineConfig, 'test'> {
         '**/*.test.{ts,tsx}',
         '**/*.{ts,tsx}',
       ],
-      setupFiles: [join(__dirname, './setup.ts')],
+      setupFiles: [
+        join(__dirname, './setup.ts'),
+      ],
       environment: 'jsdom',
     },
   };
@@ -87,18 +91,23 @@ export async function createVitestViteConfig(
   const { cwd, publicPath, isDev, rootPath, isSP, svgr, svgrOptions = {} } = cfg.config;
   const { useStyleName } = cfg.config.css?.modules || {};
   const { customConfig } = options;
-  const frameworkPlugins = await resolveViteFrameworkPlugins(
+  const providedFrameworkPlugins = await resolveViteFrameworkPlugins(
     cfg.config.bundlerOptions as any,
     {
       target: 'vitest',
       isDev,
     },
-  ) || [
-    react({
-      babel: {
-        plugins: [!isDev && addReactCompiler(cfg)].filter(Boolean),
-      },
-    }),
+  );
+  const reactCompiler = !providedFrameworkPlugins && !isDev && addReactCompiler(cfg);
+  const frameworkPlugins = providedFrameworkPlugins || [
+    react(),
+    ...(reactCompiler
+      ? [
+          babel({
+            plugins: [reactCompiler],
+          }),
+        ]
+      : []),
     ...(shouldUseReactStyleNamePlugin(cfg.config.bundlerOptions as any)
       ? reactStyleNamePlugin({ rootPath, isSP, useStyleName })
       : []),
@@ -114,6 +123,9 @@ export async function createVitestViteConfig(
     cacheDir: join(getCacheDir(cwd), '.vite'),
     define: {
       ...addDefine(cfg),
+    },
+    dev: {
+      sourcemap: { css: cfg.config.sourceMap },
     },
     css: createCssModules(cfg),
     resolve: {

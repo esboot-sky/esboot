@@ -1,4 +1,4 @@
-import type { BabelPlugin, ConfigurationInstance } from '@dz-web/esboot';
+import type { ConfigurationInstance } from '@dz-web/esboot';
 import type { Environment } from '@dz-web/esboot-common';
 import type { BundlerViteOptions, CustomViteConfiguration } from '../types';
 import { join } from 'node:path';
@@ -13,6 +13,7 @@ import {
 } from '@dz-web/esboot-bundler-common';
 import { getCacheDir } from '@dz-web/esboot-common';
 import { resolveTailwindConfig } from '@dz-web/esboot-common/cfg';
+import babel from '@rolldown/plugin-babel';
 import react from '@vitejs/plugin-react';
 import { addCopyPlugin } from '../plugins/add-plugin-copy';
 import { addLangJsonPicker } from '../plugins/add-plugin-lang-json-picker';
@@ -30,24 +31,23 @@ export async function getCfg(cfg: ConfigurationInstance, mode: Environment, opti
   const { cwd, bundlerOptions = {}, publicPath, sourceMap, isDev } = cfg.config;
   const { customConfig } = bundlerOptions as BundlerViteOptions;
   const { enable, version: tailwindVersion } = resolveTailwindConfig(cfg.config);
-  const frameworkPlugins = await resolveViteFrameworkPlugins(
+  const providedFrameworkPlugins = await resolveViteFrameworkPlugins(
     bundlerOptions as BundlerViteOptions,
     {
       target: 'vite',
       isDev,
     },
-  ) || [
-    react(
-      {
-        babel: {
-          /**
-           * React Compiler Vite installation docs with "vite-plugin-babel" cause sourcemap issues
-           * @see https://github.com/reactjs/react.dev/issues/8215
-           */
-          plugins: [!isDev && addReactCompiler(cfg)].filter(Boolean) as BabelPlugin[],
-        },
-      },
-    ),
+  );
+  const reactCompiler = !providedFrameworkPlugins && !isDev && addReactCompiler(cfg);
+  const frameworkPlugins = providedFrameworkPlugins || [
+    react(),
+    ...(reactCompiler
+      ? [
+          babel({
+            plugins: [reactCompiler],
+          }),
+        ]
+      : []),
   ];
 
   const forceCssSideEffectsPlugin = {
@@ -92,8 +92,10 @@ export async function getCfg(cfg: ConfigurationInstance, mode: Environment, opti
     define: {
       ...addDefine(cfg),
     },
+    dev: {
+      sourcemap: { css: sourceMap },
+    },
     css: {
-      devSourcemap: sourceMap,
       preprocessorOptions: {
         scss: {},
       },
@@ -131,5 +133,7 @@ export async function getCfg(cfg: ConfigurationInstance, mode: Environment, opti
   if (onModifyBundlerConfig) {
     viteCfg = onModifyBundlerConfig(viteCfg);
   }
-  return customConfig ? customConfig(viteCfg, cfg.config) : viteCfg;
+  return customConfig
+    ? customConfig(viteCfg, cfg.config)
+    : viteCfg;
 }

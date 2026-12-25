@@ -10,8 +10,8 @@ export interface UpgradeOptions {
   keepTailwind3?: boolean;
 }
 
-const ESLINT_VERSION = '^10.4.1';
-const STYLELINT_VERSION = '^17.13.0';
+const ESLINT_VERSION = '^10.17.0';
+const STYLELINT_VERSION = '^18.3.0';
 
 // Recursively find all files in a folder excluding node_modules and .git
 function getFilesRecursively(dir: string): string[] {
@@ -223,43 +223,43 @@ export async function upgradeV4(options: UpgradeOptions) {
   // Upgrade pinned node and pnpm versions if they exist
   if (pkg.volta) {
     if (pkg.volta.node) {
-      pkg.volta.node = '22.13.0';
-      console.log(kleur.yellow('Upgraded volta.node config to 22.13.0'));
+      pkg.volta.node = '24.18.0';
+      console.log(kleur.yellow('Upgraded volta.node config to 24.18.0'));
     }
     if (pkg.volta.pnpm) {
-      pkg.volta.pnpm = '10.24.0';
-      console.log(kleur.yellow('Upgraded volta.pnpm config to 10.24.0'));
+      pkg.volta.pnpm = '12.30.1';
+      console.log(kleur.yellow('Upgraded volta.pnpm config to 12.30.1'));
     }
   }
 
   if (pkg.packageManager) {
     if (pkg.packageManager.startsWith('pnpm@')) {
-      pkg.packageManager = 'pnpm@10.24.0';
-      console.log(kleur.yellow('Upgraded packageManager config to pnpm@10.24.0'));
+      pkg.packageManager = 'pnpm@12.30.1';
+      console.log(kleur.yellow('Upgraded packageManager config to pnpm@12.30.1'));
     }
   }
 
   if (pkg.engines) {
     if (pkg.engines.node) {
-      pkg.engines.node = '>=22.13.0';
-      console.log(kleur.yellow('Upgraded engines.node config to >=22.13.0'));
+      pkg.engines.node = '^22.22.2 || ^24.15.0 || >=26.0.0';
+      console.log(kleur.yellow('Upgraded engines.node config to ^22.22.2 || ^24.15.0 || >=26.0.0'));
     }
     if (pkg.engines.pnpm) {
-      pkg.engines.pnpm = '>=10.24.0';
-      console.log(kleur.yellow('Upgraded engines.pnpm config to >=10.24.0'));
+      pkg.engines.pnpm = '>=12.30.1';
+      console.log(kleur.yellow('Upgraded engines.pnpm config to >=12.30.1'));
     }
   }
 
   const nvmrcPath = join(cwd, '.nvmrc');
   if (fs.existsSync(nvmrcPath)) {
-    fs.writeFileSync(nvmrcPath, '22.13.0\n', 'utf-8');
-    console.log(kleur.yellow('Upgraded .nvmrc node version to 22.13.0'));
+    fs.writeFileSync(nvmrcPath, '24.18.0\n', 'utf-8');
+    console.log(kleur.yellow('Upgraded .nvmrc node version to 24.18.0'));
   }
 
   const nodeVersionPath = join(cwd, '.node-version');
   if (fs.existsSync(nodeVersionPath)) {
-    fs.writeFileSync(nodeVersionPath, '22.13.0\n', 'utf-8');
-    console.log(kleur.yellow('Upgraded .node-version node version to 22.13.0'));
+    fs.writeFileSync(nodeVersionPath, '24.18.0\n', 'utf-8');
+    console.log(kleur.yellow('Upgraded .node-version node version to 24.18.0'));
   }
 
   // Upgrade ESBoot packages to the resolved version

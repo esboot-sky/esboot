@@ -37,7 +37,7 @@ export function huskySetup({ cwd = process.cwd(), configRootPath }: { cwd?: stri
     copySync(resolve(__dirname, '../config/.husky'), huskyCfgTarget);
   }
 
-  exec(`node ${_resolveLibPath('husky', './lib/bin.js')} install config/.husky`, {
+  exec(`node ${_resolveLibPath('husky', 'bin.js')} config/.husky`, {
     onError: (err) => {
       error(err.message);
     },
